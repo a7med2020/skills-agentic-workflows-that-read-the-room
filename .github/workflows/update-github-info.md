@@ -4,7 +4,7 @@ description: Refresh Mona's GitHub Info website from the local notes and officia
 on:
   schedule: daily
   workflow_dispatch:
-model: gpt-6-luna
+model: claude-sonnet-5.6
 permissions:
   contents: read
   copilot-requests: write
