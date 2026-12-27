@@ -7,9 +7,10 @@ on:
 model: gpt-5.6-sol
 permissions:
   contents: read
-  copilot-requests: write
 engine:
   id: copilot
+  env:
+    COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
 network:
   allowed:
     - github.blog
