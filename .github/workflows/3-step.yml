@@ -3,7 +3,7 @@ name: Step 3 # Last step of the exercise
 on:
   workflow_dispatch:
   workflow_run:
-    workflows: ["update-github-info", "Update GitHub Info"]
+    workflows: ["update-github-info", "Update GitHub Info (deterministic)"]
     types: [completed]
 
 permissions:
@@ -21,7 +21,10 @@ jobs:
     uses: skills/exercise-toolkit/.github/workflows/find-exercise-issue.yml@v0.9.3
 
   check_step_work:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event != 'schedule')
     name: Check step work
     runs-on: ubuntu-latest
     needs: [find_exercise]
@@ -81,6 +84,28 @@ jobs:
         with:
           text-file: .github/workflows/update-github-info.lock.yml
           keyphrase: COPILOT_GITHUB_TOKEN
+
+      - name: Check deterministic updater workflow exists
+        id: check-deterministic-workflow
+        continue-on-error: true
+        uses: skills/exercise-toolkit/actions/file-exists@v0.9.3
+        with:
+          file: .github/workflows/update-github-info-deterministic.yml
+
+      - name: Check deterministic updater script and test it
+        id: check-deterministic-script
+        continue-on-error: true
+        run: |
+          test -f scripts/update_github_info.py
+          python -m unittest discover -s tests -p "test_update_github_info.py"
+
+      - name: Check deterministic updater source feeds
+        id: check-deterministic-sources
+        continue-on-error: true
+        run: |
+          grep -q 'github.blog/feed/' scripts/update_github_info.py
+          grep -q 'github.blog/changelog/feed/' scripts/update_github_info.py
+          grep -q 'api.github.com/repos/github/awesome-copilot/contents/workflows' scripts/update_github_info.py
 
       - name: Check workflow allows access to Awesome Copilot
         id: check-awesome-copilot-network
@@ -157,6 +182,12 @@ jobs:
                 passed: ${{ steps.check-lock-file.outcome == 'success' }}
               - description: "Checked that the compiled workflow references COPILOT_GITHUB_TOKEN"
                 passed: ${{ steps.check-copilot-secret.outcome == 'success' }}
+              - description: "Checked that the deterministic scheduled updater workflow exists"
+                passed: ${{ steps.check-deterministic-workflow.outcome == 'success' }}
+              - description: "Checked that the deterministic updater runs its offline tests"
+                passed: ${{ steps.check-deterministic-script.outcome == 'success' }}
+              - description: "Checked that the updater reads the GitHub Blog, Changelog, and Awesome Copilot sources"
+                passed: ${{ steps.check-deterministic-sources.outcome == 'success' }}
               - description: "Checked that the workflow allows network access to the Awesome Copilot source"
                 passed: ${{ steps.check-awesome-copilot-network.outcome == 'success' }}
               - description: "Checked that an open generated pull request updates site/content/github-info.md"
