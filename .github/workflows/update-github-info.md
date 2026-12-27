@@ -1,8 +1,7 @@
 ---
 name: update-github-info
-description: Refresh Mona's GitHub Info website from the local notes and official GitHub sources.
+description: Manual agentic demo for Mona's GitHub Info site; scheduled updates use the deterministic companion workflow.
 on:
-  schedule: daily
   workflow_dispatch:
 model: gpt-5.6-sol
 permissions:
@@ -13,8 +12,7 @@ engine:
     COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
 network:
   allowed:
-    - github.blog
-    - github.com
+    - github
     - awesome-copilot.github.com
 tools:
   edit:
@@ -26,9 +24,11 @@ safe-outputs:
       - "site/content/github-info.md"
 ---
 
-# Update GitHub Info
+# Update GitHub Info (Agentic Demo)
 
-Use the configured edit tool and web-fetch tool to update Mona's GitHub Info website.
+This manually triggered Agentic Workflow is retained for the exercise. The daily
+production update runs without AI inference through
+`.github/workflows/update-github-info-deterministic.yml`.
 
 1. Read `notes/mona-notes.md` and follow Mona's editorial guidance.
 2. Fetch `https://github.blog/latest/` with web-fetch.

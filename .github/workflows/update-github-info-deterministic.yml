@@ -1,0 +1,47 @@
+name: Update GitHub Info (deterministic)
+
+on:
+  schedule:
+    - cron: "17 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: update-github-info-deterministic
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Test deterministic updater
+        run: python -m unittest discover -s tests -p "test_update_github_info.py"
+
+      - name: Update page from official feeds
+        run: python scripts/update_github_info.py
+
+      - name: Open or update review pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: automation/update-github-info
+          delete-branch: true
+          commit-message: "Refresh GitHub Info source updates"
+          title: "Refresh GitHub Info source updates"
+          body: |
+            Automated, deterministic update from the GitHub Blog RSS feed,
+            GitHub Changelog RSS feed, and the Awesome Copilot workflows listing.
+
+            Please review the linked source entries before merging.
+          add-paths: site/content/github-info.md
