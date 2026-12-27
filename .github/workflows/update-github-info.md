@@ -4,13 +4,12 @@ description: Refresh Mona's GitHub Info website from the local notes and officia
 on:
   schedule: daily
   workflow_dispatch:
-model: claude-sonnet-5.6
+model: gpt-4.1
 permissions:
   contents: read
   copilot-requests: write
 engine:
   id: copilot
-  copilot-sdk: true
 network:
   allowed:
     - github.blog
