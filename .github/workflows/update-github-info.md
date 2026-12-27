@@ -9,7 +9,7 @@ permissions:
 engine:
   id: copilot
   copilot-sdk: true
-model: gpt-5
+model: gpt-5.6-luna
 network:
   allowed:
     - github.blog
