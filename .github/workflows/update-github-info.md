@@ -1,0 +1,38 @@
+---
+name: update-github-info
+description: Refresh Mona's GitHub Info website from the local notes and official GitHub sources.
+on:
+  schedule: daily
+  workflow_dispatch:
+permissions:
+  contents: read
+engine:
+  id: copilot
+  copilot-sdk: true
+network:
+  allowed:
+    - github.blog
+    - github.com
+tools:
+  edit:
+  web-fetch:
+safe-outputs:
+  create-pull-request:
+    draft: false
+    allowed-files:
+      - "site/content/github-info.md"
+---
+
+# Update GitHub Info
+
+Use the configured edit tool and web-fetch tool to update Mona's GitHub Info website.
+
+1. Read `notes/mona-notes.md` and follow Mona's editorial guidance.
+2. Fetch `https://github.blog/latest/` with web-fetch.
+3. Fetch `https://github.blog/changelog/` with web-fetch.
+4. Review the current `site/content/github-info.md`.
+5. Update only `site/content/github-info.md` with concise, practical GitHub guidance based on the notes and the two official sources.
+6. Mention the source whenever a change comes from the GitHub Blog or GitHub Changelog.
+7. Use the configured `create-pull-request` safe output to open a non-draft pull request for Mona to review.
+
+Do not write directly to `main`, edit any other file, or create the pull request through a direct GitHub write. If the sources do not justify a meaningful update, call `noop` with a brief reason instead.
